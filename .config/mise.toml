@@ -1,5 +1,5 @@
 [tools]
-node = "26.13.1"
+node = "26.15.1"
 
 [tasks.p]
 run = "mise run pretty -- --no-write --check"
