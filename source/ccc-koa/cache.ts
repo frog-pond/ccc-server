@@ -313,7 +313,7 @@ export function cachable(options: Options): Middleware {
 		set,
 		statusName,
 		expiresIn = () => undefined,
-		hash = (ctx) => ctx.request.url,
+		hash = (ctx: ExtendableContext) => ctx.request.url,
 		shareFetch = () => true,
 		onBurst = () => undefined,
 		onLookup = () => undefined,
