@@ -71,7 +71,7 @@ export const SearchStreamsParamsSchema = z
 	// is chosen to follow the one it gave. Checked here, before the cache is
 	// asked, like the rest.
 	.refine((p) => !p.dateFrom || !p.dateTo || p.dateFrom <= p.dateTo, {
-		message: 'dateFrom must not be after dateTo',
+		error: 'dateFrom must not be after dateTo',
 		path: ['dateFrom'],
 	})
 

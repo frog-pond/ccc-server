@@ -22,7 +22,7 @@ const SlotSchema = z
 		poster: z.url().optional(),
 	})
 	.refine((slot) => hourOf(slot.end) > hourOf(slot.start), {
-		message: 'A slot must end after it starts, by midnight',
+		error: 'A slot must end after it starts, by midnight',
 	})
 
 export const WeeklyScheduleSchema = z.object({
