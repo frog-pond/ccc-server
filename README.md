@@ -43,12 +43,17 @@ works.
 
 The Worker can also run away from Cloudflare, as a container that serves the same
 bundle with [workerd](https://github.com/cloudflare/workerd). It is meant to
-replace the Node server as the backup, and does not yet: nothing publishes the
-image or points at it.
+replace the Node server as the backup, but nothing points at it yet.
+
+```sh
+docker run -p 8080:80 -v ccc-workerd:/data -v ./.env:/app/.env:ro ghcr.io/frog-pond/ccc-workerd:master
+```
+
+CI publishes the image from each push to `master` that passes its smoke test, as
+`master` and as `sha-<commit>`, which is the one to go back to. To build it here:
 
 ```sh
 docker build -f source/self-host/Dockerfile -t ccc-workerd .
-docker run -p 8080:80 -v ccc-workerd:/data -v ./.env:/app/.env:ro ccc-workerd
 ```
 
 One container serves both campuses, by the campus prefix (`/edu.stolaf/v1/...`)
