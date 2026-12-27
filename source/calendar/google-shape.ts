@@ -1,5 +1,4 @@
-/// The part of reading a Google calendar that is not fetching it, so that the
-/// Node server and the worker read one the same way.
+/// The part of reading a Google calendar that is not fetching it.
 
 import moment from 'moment'
 import getUrls from 'get-urls'

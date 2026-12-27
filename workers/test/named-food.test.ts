@@ -38,8 +38,7 @@ const fetched = () => fetchSpy.mock.calls.map(([input]) => String(input))
 const expected = (golden: string): unknown =>
 	JSON.parse(golden.replaceAll('$DATE', CAMPUS_DAY)) as unknown
 
-// CAFE_URLS in source/ccci-stolaf-college/v1/menu.ts, which pulls in the
-// Node server's http client and so cannot be imported here
+// each café's page, written out apart from the code that reads it
 const CAFE_URLS = {
 	stav: 'https://stolaf.cafebonappetit.com/cafe/stav-hall/',
 	cage: 'https://stolaf.cafebonappetit.com/cafe/the-cage/',

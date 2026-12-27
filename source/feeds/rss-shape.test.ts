@@ -2,9 +2,8 @@ import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import {feedItemsFromRss} from './rss-shape.ts'
 
-/// Three real items from thecarletonian.com's feed, and what `fetchRssFeed` made
-/// of them before its shaping moved out of the code that fetches. The Worker
-/// shares it.
+/// Three real items from thecarletonian.com's feed, and the feed items the
+/// apps have always been sent for them.
 const fixture = (name: string) =>
 	readFileSync(new URL(`../../workers/test/fixtures/${name}`, import.meta.url), 'utf8')
 

@@ -11,8 +11,9 @@ on:
 
 jobs:
   # Checks that the image answers every route and keeps what it stores, without
-  # permission to publish it.
-  workerd-image:
+  # permission to publish it. `master` requires a check named `build`, so
+  # renaming this job would leave every pull request waiting for one.
+  build:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
     permissions:

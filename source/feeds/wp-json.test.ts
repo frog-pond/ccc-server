@@ -1,5 +1,5 @@
 import {test} from 'node:test'
-import {convertWpJsonItemToStory, fetchWpJson, WpJsonFeedEntrySchema} from './wp-json.ts'
+import {convertWpJsonItemToStory, feedItemsFrom, WpJsonFeedEntrySchema} from './wp-json-shape.ts'
 
 /// A post as WordPress's REST API embeds it, with `media` as its one
 /// featured-media entry.
@@ -61,11 +61,10 @@ void test('a post whose media entry lacks its fields has no featured image', (t)
 	t.assert.equal(story({id: 123}).featuredImage, null)
 })
 
-void test('one post with an unavailable image does not fail the feed', async (t) => {
+void test('one post with an unavailable image does not fail the feed', (t) => {
 	let feed = [post(IMAGE), post(UNAVAILABLE, {link: 'https://example.com/other'})]
-	let url = `data:application/json,${encodeURIComponent(JSON.stringify(feed))}`
 
-	let stories = await fetchWpJson(url)
+	let stories = feedItemsFrom(feed)
 
 	t.assert.deepEqual(
 		stories.map((s) => s.featuredImage),

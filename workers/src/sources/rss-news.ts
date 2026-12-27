@@ -9,7 +9,7 @@ import {newsArchive} from '../archives/news.ts'
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
-/// The feed the app reads for KRLX, the way the Node server's `krlx` route does.
+/// The feed the app reads for KRLX.
 export const KRLX_URL = 'https://content.krlx.org/feed/'
 
 /// The WordPress posts behind each feed, where its history is read from.
@@ -23,9 +23,8 @@ const RSS_HOSTS = new Set(['content.krlx.org'])
 
 export type RssNewsParams = {url: string}
 
-/// An RSS feed, shaped into the feed items the apps are sent, the way
-/// `fetchRssFeed` in source/feeds/rss.ts does for the Node server. Unlike it,
-/// a feed that cannot be read is an error, not an empty list, so the last good
+/// An RSS feed, shaped into the feed items the apps are sent. A feed that
+/// cannot be read is an error, not an empty list, so the last good
 /// copy keeps being served rather than being replaced by nothing.
 export const rssNews = defineSource({
 	name: 'rss-news',

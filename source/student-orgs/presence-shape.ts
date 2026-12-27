@@ -20,7 +20,7 @@ import {
 } from './types.ts'
 
 /// St. Olaf's student orgs as Presence publishes them, shaped for the app.
-/// Nothing here fetches, so the Node server and the Cloudflare Worker share it.
+/// Nothing here fetches.
 
 /// Where a school's Presence API is.
 export const presenceBase = (school: string) => `https://api.presence.io/${school}/v1`

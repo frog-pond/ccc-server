@@ -2,8 +2,8 @@ import {readFileSync} from 'node:fs'
 import {test} from 'node:test'
 import {feedItemsFrom} from './wp-json-shape.ts'
 
-/// Three real posts from wp.stolaf.edu, and what `fetchWpJson` made of them
-/// before its shaping moved out of the code that fetches. The Worker shares it.
+/// Three real posts from wp.stolaf.edu, and the feed items the apps have always
+/// been sent for them.
 const fixture = (name: string): unknown =>
 	JSON.parse(
 		readFileSync(new URL(`../../workers/test/fixtures/${name}`, import.meta.url), 'utf8'),

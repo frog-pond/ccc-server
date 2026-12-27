@@ -4,8 +4,9 @@ import moment from 'moment'
 import {textFromHtml} from '../ccc-lib/dom.ts'
 import getUrls from 'get-urls'
 import {EventSchema} from './types.ts'
-import {ical} from './ical.ts'
 import {eventsFromIcal} from './ical-shape.ts'
+
+const FEED = 'https://example.com/calendar.ics'
 
 /**
  * Tests for the ical.js event parser
@@ -236,7 +237,7 @@ END:VCALENDAR`
 	t.assert.equal(eventSummaries.includes('Event beyond maxEndDate'), false)
 })
 
-void test('ical keeps events that end later today and drops ones already over', async (t) => {
+void test('ical keeps events that end later today and drops ones already over', (t) => {
 	const sampleIcal = `BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Example//EN
@@ -261,8 +262,7 @@ END:VEVENT
 END:VCALENDAR`
 
 	const now = moment('2026-10-04T18:00:00Z')
-	const url = `data:text/calendar,${encodeURIComponent(sampleIcal)}`
-	const events = await ical(url, {}, now)
+	const events = eventsFromIcal(sampleIcal, FEED, {}, now)
 
 	t.assert.deepEqual(
 		events.map((e) => e.title),
@@ -274,7 +274,7 @@ END:VCALENDAR`
 /// (`DTSTART:20261009T190000`) and name the zone only once, for the whole
 /// calendar. Read as the server's own zone, a 7pm Carleton event landed at
 /// 19:00 UTC: five hours early, and gone from the list by early evening.
-void test('ical reads floating times in the calendar’s zone', async (t) => {
+void test('ical reads floating times in the calendar’s zone', (t) => {
 	const sampleIcal = `BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Example//EN
@@ -287,8 +287,7 @@ DTEND:20261009T210000
 END:VEVENT
 END:VCALENDAR`
 
-	const url = `data:text/calendar,${encodeURIComponent(sampleIcal)}`
-	const events = await ical(url, {}, moment('2026-10-09T23:00:00Z'))
+	const events = eventsFromIcal(sampleIcal, FEED, {}, moment('2026-10-09T23:00:00Z'))
 
 	t.assert.deepEqual(
 		events.map((e) => [e.startTime, e.endTime]),
@@ -296,7 +295,7 @@ END:VCALENDAR`
 	)
 })
 
-void test('ical reads a time in the zone its TZID names', async (t) => {
+void test('ical reads a time in the zone its TZID names', (t) => {
 	const sampleIcal = `BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Example//EN
@@ -309,13 +308,12 @@ DTEND;TZID=America/New_York:20261009T200000
 END:VEVENT
 END:VCALENDAR`
 
-	const url = `data:text/calendar,${encodeURIComponent(sampleIcal)}`
-	const events = await ical(url, {}, moment('2026-10-09T12:00:00Z'))
+	const events = eventsFromIcal(sampleIcal, FEED, {}, moment('2026-10-09T12:00:00Z'))
 
 	t.assert.equal(events[0]?.startTime, '2026-10-09T23:00:00.000Z')
 })
 
-void test('ical leaves all-day dates at UTC midnight', async (t) => {
+void test('ical leaves all-day dates at UTC midnight', (t) => {
 	const sampleIcal = `BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Example//EN
@@ -328,8 +326,7 @@ DTEND;VALUE=DATE:20261013
 END:VEVENT
 END:VCALENDAR`
 
-	const url = `data:text/calendar,${encodeURIComponent(sampleIcal)}`
-	const events = await ical(url, {}, moment('2026-10-09T12:00:00Z'))
+	const events = eventsFromIcal(sampleIcal, FEED, {}, moment('2026-10-09T12:00:00Z'))
 
 	t.assert.deepEqual(
 		events.map((e) => [e.startTime, e.endTime]),
@@ -337,7 +334,7 @@ END:VCALENDAR`
 	)
 })
 
-void test('ical reads a TZID that the feed defines with a VTIMEZONE', async (t) => {
+void test('ical reads a TZID that the feed defines with a VTIMEZONE', (t) => {
 	const sampleIcal = `BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Example//EN
@@ -367,8 +364,7 @@ DTEND;TZID=America/New_York:20261009T200000
 END:VEVENT
 END:VCALENDAR`
 
-	const url = `data:text/calendar,${encodeURIComponent(sampleIcal)}`
-	const events = await ical(url, {}, moment('2026-10-09T12:00:00Z'))
+	const events = eventsFromIcal(sampleIcal, FEED, {}, moment('2026-10-09T12:00:00Z'))
 
 	t.assert.equal(events[0]?.startTime, '2026-10-09T23:00:00.000Z')
 })

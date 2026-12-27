@@ -4,7 +4,7 @@ import {z} from 'zod'
 import moment from 'moment'
 
 /// Turning WordPress REST posts into the feed items the apps are sent. Nothing
-/// here fetches, so the Node server and the Cloudflare Worker share it.
+/// here fetches.
 
 export type WpJsonFeedEntryType = z.infer<typeof WpJsonFeedEntrySchema>
 export const WpJsonFeedEntrySchema = z.object({

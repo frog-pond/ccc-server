@@ -12,7 +12,7 @@ import {
 	type Score,
 	withYesterday,
 	yesterdaysGames,
-} from './index.ts'
+} from './shape.ts'
 
 function readFixture(path: string): unknown {
 	return JSON.parse(readFileSync(new URL(`./fixtures/${path}`, import.meta.url), 'utf8'))

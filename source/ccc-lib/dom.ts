@@ -6,8 +6,7 @@ import {SaxesParser} from 'saxes'
 /// the scrapers need.
 ///
 /// linkedom splits text at each entity ("a &amp; b" is three text nodes),
-/// which jsdom does not, and code that reads nodes one at a time (as
-/// `buildDetailMap` does) would see the pieces. Every document is merged back
+/// which jsdom does not, and code that reads nodes one at a time would see the pieces. Every document is merged back
 /// into whole runs of text before it is handed out. linkedom's `normalize()`
 /// merges only an element's own children, so it is called on each element.
 

@@ -4,7 +4,7 @@ import getUrls from 'get-urls'
 import {htmlFragment, textFromHtml} from '../../ccc-lib/dom.ts'
 
 /// Carleton's student jobs in the shape the app's /jobs screen reads. Nothing
-/// here fetches, so the Node server and the Cloudflare Worker share it.
+/// here fetches.
 
 export const JobPostSchema = z.object({
 	id: z.number(),

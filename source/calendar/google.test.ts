@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import moment from 'moment'
-import {convertGoogleEvents} from './google.ts'
+import {convertGoogleEvents} from './google-shape.ts'
 
 const EVENT = {
 	start: {dateTime: '2026-10-04T19:00:00-05:00'},

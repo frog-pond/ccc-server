@@ -24,7 +24,7 @@ const MAX_STORED = 1_900_000
 /// requests of each.
 export type WordPressSite = {upstream: string; paper: string}
 
-/// The Olaf Messenger's API, as the Node server's `mess` routes read it.
+/// The Olaf Messenger's API.
 export const MESSENGER: WordPressSite = {upstream: MESSENGER_API, paper: 'the Olaf Messenger'}
 
 /// The Carletonian's API.
@@ -51,9 +51,7 @@ export type WordPressAnswer = {
 
 const hasBom = (body: string) => body.charCodeAt(0) === 0xfeff
 
-/// A paper's WordPress REST API, kept in WordPress's own shape, the way
-/// `makeWordpressRoute` in source/ccci-stolaf-college/v1/mess.ts serves the
-/// Messenger's for the Node server. Every spelling of one request shares one
+/// A paper's WordPress REST API, kept in WordPress's own shape. Every spelling of one request shares one
 /// object.
 export const wordpressApi = defineSource({
 	name: 'wordpress-api',

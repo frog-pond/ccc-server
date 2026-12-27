@@ -14,8 +14,7 @@ const PAGES_HOSTS = new Set(['stolaf.dev', 'carls-app.github.io'])
 
 export type PagesJsonParams = {url: string}
 
-/// A JSON file published on GitHub Pages, passed through as it is, the way the
-/// Node server's `getJson` routes do. A file that is not JSON is an error, so
+/// A JSON file published on GitHub Pages, passed through as it is. A file that is not JSON is an error, so
 /// the last good copy keeps being served rather than a page standing in for it.
 export const pagesJson = defineSource({
 	name: 'pages-json',

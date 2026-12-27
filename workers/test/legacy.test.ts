@@ -4,26 +4,11 @@ import {clock} from '../src/clock.ts'
 import {CAMPUSES} from '../src/campuses.ts'
 import {fromLegacyPath, legacy, legacyCampus, legacyMount, toLegacyPath} from '../src/legacy.ts'
 import {campusPaths} from '../src/routes.ts'
-import stolafNode from '../../source/ccci-stolaf-college/index.ts?raw'
-import carletonNode from '../../source/ccci-carleton-college/index.ts?raw'
+import {CARLETON_ROUTES, REMOVED_ROUTES, STOLAF_ROUTES} from './legacy-routes.ts'
 
 // a redirect is the answer, not something to follow
 const fetchAt = (url: string, init?: RequestInit) =>
 	exports.default.fetch(new Request(url, {redirect: 'manual', ...init}))
-
-/// The `/v1` routes a Node institution router registers.
-const nodeRoutes = (source: string) =>
-	[...source.matchAll(/api\.get\('(\/v1\/[^']+)'/gu)].map(([, path]) => path ?? '')
-
-/// Node routes the Worker does not serve: the arbitrary-address readers, which
-/// were not migrated, and the nutrition route, which was dropped.
-const NOT_MIGRATED = new Set([
-	'/v1/food/item/:itemId',
-	'/v1/calendar/google',
-	'/v1/calendar/ics',
-	'/v1/news/rss',
-	'/v1/news/wpjson',
-])
 
 describe('the Node hosts', () => {
 	test.each([
@@ -44,21 +29,18 @@ describe('the Node hosts', () => {
 })
 
 describe.each([
-	['edu.stolaf', stolafNode],
-	['edu.carleton', carletonNode],
-])('every Node route of %s', (campus, source) => {
+	['edu.stolaf', STOLAF_ROUTES],
+	['edu.carleton', CARLETON_ROUTES],
+])('every Node route of %s', (campus, routes) => {
 	let table = CAMPUSES.get(campus)
 	if (!table) throw new Error(`no ${campus}`)
 	let served = new Set(campusPaths(table))
 
-	test.each(nodeRoutes(source).filter((path) => !NOT_MIGRATED.has(path)))(
-		'%s is a route of the campus',
-		(path) => {
-			let route = fromLegacyPath(path)
-			expect(route !== undefined && served.has(route)).toBe(true)
-			expect(toLegacyPath(route ?? '')).toBe(path)
-		},
-	)
+	test.each(routes)('%s is a route of the campus', (path) => {
+		let route = fromLegacyPath(path)
+		expect(route !== undefined && served.has(route)).toBe(true)
+		expect(toLegacyPath(route ?? '')).toBe(path)
+	})
 })
 
 describe('a request to a Node host', () => {
@@ -108,8 +90,8 @@ describe('a request to a Node host', () => {
 		expect(response.status).toBe(307)
 	})
 
-	test('a route that is not migrated is a 404', async () => {
-		expect((await fetchAt('https://stolaf.api.frogpond.tech/v1/news/rss?url=x')).status).toBe(404)
+	test.each(REMOVED_ROUTES)('%s, which went with the Node server, is a 404', async (path) => {
+		expect((await fetchAt(`https://stolaf.api.frogpond.tech${path}?url=x`)).status).toBe(404)
 	})
 
 	test('a /v1 path on any other host is a 404', async () => {
@@ -197,7 +179,7 @@ describe('the Node routes under a campus prefix', () => {
 		)
 	})
 
-	test('a route that is not migrated is a 404', async () => {
-		expect((await fetchAt('https://worker.test/edu.stolaf/v1/news/rss?url=x')).status).toBe(404)
+	test.each(REMOVED_ROUTES)('%s, which went with the Node server, is a 404', async (path) => {
+		expect((await fetchAt(`https://worker.test/edu.stolaf${path}?url=x`)).status).toBe(404)
 	})
 })

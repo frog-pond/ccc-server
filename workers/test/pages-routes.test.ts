@@ -1,10 +1,9 @@
 import {env, exports} from 'cloudflare:workers'
 import {afterEach, beforeEach, describe, expect, test, vi, type MockInstance} from 'vitest'
-import {GH_PAGES as CARLETON_PAGES} from '../../source/ccci-carleton-college/v1/gh-pages.ts'
-import {GH_PAGES as STOLAF_PAGES} from '../../source/ccci-stolaf-college/v1/gh-pages.ts'
 import {clock} from '../src/clock.ts'
 import {CAMPUSES} from '../src/campuses.ts'
 import {pagesJson} from '../src/sources/pages-json.ts'
+import {CARLETON_PAGES, STOLAF_PAGES} from './published-files.ts'
 import {spyOnFetch} from './spy.ts'
 
 const get = (path: string) => exports.default.fetch(new Request(`https://worker.test${path}`))
@@ -57,7 +56,7 @@ describe('the route table', () => {
 		expect(fetched()).toEqual([])
 	})
 
-	test('the files are the ones the Node server fetches', () => {
+	test('each path is its campus’s own file', () => {
 		let stolaf = CAMPUSES.get('edu.stolaf')?.files
 		let carleton = CAMPUSES.get('edu.carleton')?.files
 		let files: Record<string, [string, string]> = {

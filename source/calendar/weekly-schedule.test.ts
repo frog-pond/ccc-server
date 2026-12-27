@@ -1,13 +1,10 @@
-import {createServer} from 'node:http'
-import type {AddressInfo} from 'node:net'
 import {suite, test} from 'node:test'
 import moment from 'moment-timezone'
 import {
-	weeklySchedule,
 	weeklyScheduleEvents,
 	WeeklyScheduleSchema,
 	type WeeklySchedule,
-} from './weekly-schedule.ts'
+} from './weekly-schedule-shape.ts'
 
 const TZ = 'America/Chicago'
 
@@ -128,38 +125,5 @@ void suite('WeeklyScheduleSchema', () => {
 	void test('rejects a timezone moment-timezone does not know', (t) => {
 		let result = WeeklyScheduleSchema.safeParse({...schedule([]), timezone: 'America/Chigago'})
 		t.assert.equal(result.success, false)
-	})
-})
-
-void suite('weeklySchedule', () => {
-	/** Serves `body` as JSON from a local server for the length of `fn`. */
-	async function serving(body: unknown, fn: (url: string) => Promise<void>) {
-		let server = createServer((_req, res) => {
-			res.setHeader('Content-Type', 'application/json')
-			res.end(JSON.stringify(body))
-		})
-		await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
-		let {port} = server.address() as AddressInfo
-		try {
-			await fn(`http://127.0.0.1:${port.toFixed(0)}/ksto-schedule.json`)
-		} finally {
-			server.close()
-		}
-	}
-
-	void test('reads the schedule from the published envelope', async (t) => {
-		let data = schedule([{day: 'friday', start: '14:00', end: '15:00', title: 'Golf Carts'}])
-		await serving({data}, async (url) => {
-			let [first] = await weeklySchedule(url, central('2026-10-02T13:30'))
-			t.assert.equal(first?.title, 'Golf Carts')
-			t.assert.equal(first?.startTime, '2026-10-02T19:00:00.000Z')
-		})
-	})
-
-	void test('rejects a document without the envelope', async (t) => {
-		let data = schedule([{day: 'friday', start: '14:00', end: '15:00', title: 'Golf Carts'}])
-		await serving(data, async (url) => {
-			await t.assert.rejects(weeklySchedule(url), {name: 'ZodError'})
-		})
 	})
 })

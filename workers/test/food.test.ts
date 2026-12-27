@@ -41,8 +41,8 @@ afterEach(() => {
 const bonappFetches = () =>
 	fetchSpy.mock.calls.map(([input]) => String(input)).filter((u) => u.includes('cafebonappetit'))
 
-/// What the Node server's `_menu` / `_cafe` made of the fixture, with today's
-/// date where theirs was.
+/// The menu and café info the apps have always been sent for the fixture, with
+/// today's date where theirs was.
 const expected = (golden: string, date: string): unknown =>
 	JSON.parse(golden.replaceAll('$DATE', date)) as unknown
 

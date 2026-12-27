@@ -38,7 +38,7 @@ export default defineConfig({
 			[
 				'@flakiness/vitest',
 				{
-					// the same project the Node server's tests report to; in GitHub Actions
+					// the same project the root package's tests report to; in GitHub Actions
 					// it authenticates with OIDC, and only CI uploads
 					flakinessProject: process.env['FLAKINESS_PROJECT'],
 					disableUpload: process.env['GITHUB_ACTIONS'] !== 'true',

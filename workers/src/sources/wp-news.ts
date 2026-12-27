@@ -9,17 +9,15 @@ import {newsArchive, postsEndpoint} from '../archives/news.ts'
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
-/// The posts the app reads for St. Olaf news. St. Olaf's WordPress blocks the
-/// Node server's IP, but not a Worker's, so this is served from here.
+/// The posts the app reads for St. Olaf news. St. Olaf's WordPress blocked the
+/// Node server's IP, but does not block a Worker's.
 export const STOLAF_NEWS_URL = 'https://wp.stolaf.edu/wp-json/wp/v2/posts?per_page=10&_embed=true'
 
-/// The posts the app reads for Carleton News, the way the Node server's
-/// `carleton-now` route does.
+/// The posts the app reads for Carleton News.
 export const CARLETON_NOW_URL =
 	'https://www.carleton.edu/news/wp-json/wp/v2/posts?per_page=10&_embed=true'
 
-/// The posts the app reads for The Olaf Messenger, the way the Node server's
-/// `mess` route does.
+/// The posts the app reads for The Olaf Messenger.
 export const MESSENGER_URL =
 	'https://www.olafmessenger.com/wp-json/wp/v2/posts/?per_page=10&_embed=true'
 
@@ -39,8 +37,7 @@ const WORDPRESS_HOSTS = new Set([
 
 export type WpNewsParams = {url: string}
 
-/// A WordPress posts feed, shaped into the feed items the apps are sent, the
-/// way `fetchWpJson` in source/feeds/wp-json.ts does for the Node server.
+/// A WordPress posts feed, shaped into the feed items the apps are sent.
 export const wpNews = defineSource({
 	name: 'wp-news',
 	key: ({url}: WpNewsParams) => url,

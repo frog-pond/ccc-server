@@ -1,7 +1,12 @@
 # ccc-workers
 
-A Cloudflare Workers / Durable Objects take on ccc-server's caching layer. It
-sits beside the Node server and shares no runtime code with it yet.
+The server the apps talk to: a Cloudflare Worker whose Durable Objects cache what
+it reads. The code that shapes each source's answer, and does not fetch, is in
+`../source/`.
+
+It took the place of a Node server, since removed. Where this says "the Node
+server" or "the Node routes", it means the contract that server set, which builds
+of the apps already in use still rely on.
 
 ## Idea
 
@@ -30,7 +35,7 @@ default, and none are needed here, so none are approved.
 This is an npm workspace of the root package, so install once at the repo root
 (`npm ci`) and it can import from `../source/` (the BonApp extractor and schema
 resolve `zod` from the root `node_modules`). Import only modules that are pure
-or workerd-safe: not `ccc-lib/http.ts`, `@sentry/node` or `moment-timezone`.
+or workerd-safe: nothing from `source/dev/` or `source/self-host/`.
 
 ```sh
 npm ci              # at the repo root
@@ -43,9 +48,7 @@ npm run typecheck   # regenerates worker-configuration.d.ts first
 Every route is mounted under a campus, `/edu.stolaf` or `/edu.carleton`, and has
 no `/v1` prefix. Each campus has its own table in `src/campuses.ts` (its cafés, news
 feeds and calendars), so one can change without the other. The paths below are shown
-without the prefix. The Node server's arbitrary-URL endpoints (`/news/rss`,
-`/news/wpjson`, `/calendar/ics`, `/calendar/google`) are not migrated: a route
-names its source.
+without the prefix. A route names its source; none reads an address the client gives.
 
 - `GET /`: the campuses.
 - `GET /previews`: the repo's open pull requests (`number`, `title`, `branch`,
@@ -87,27 +90,23 @@ empty cache.
 
 - `GET /food/menu/:cafeId` and `GET /food/cafe/:cafeId`: the apps' menu and
   café info, in the contract the Node server's routes keep (an unknown id is a
-  400; BonApp failing with nothing stored is a 200 with a stand-in). They share
-  `menuFrom` and `cafeFrom` (`source/menus-bonapp/shape.ts`) with the Node
-  server. Successes are cacheable for ten minutes, or until campus midnight if
+  400; BonApp failing with nothing stored is a 200 with a stand-in). They are shaped
+  by `menuFrom` and `cafeFrom` (`source/menus-bonapp/shape.ts`). Successes are cacheable for ten minutes, or until campus midnight if
   that comes sooner (they are dated by the campus day); stand-ins for a minute.
 - `GET /news/stolaf`: St. Olaf news as feed items, from
-  `wp.stolaf.edu`'s WordPress (which blocks the Node server's IP but not a
-  Worker's; the Node server only has a stub for older builds). Shaped by
-  `feedItemsFrom` (`source/feeds/wp-json-shape.ts`), shared with the Node
-  server. A 502 if nothing has ever been stored.
+  `wp.stolaf.edu`'s WordPress (which blocked the Node server's IP but not a
+  Worker's). Shaped by `feedItemsFrom` (`source/feeds/wp-json-shape.ts`). A 502 if nothing has ever been stored.
 - `GET /news/mess` and `GET /news/carletonian`: The Olaf Messenger's and The
   Carletonian's posts (`www.olafmessenger.com`'s and `thecarletonian.com`'s
   WordPress) as feed items, read and shaped like St. Olaf news. Both papers'
   Cloudflare bot challenges currently answer the Worker with a 403, so these
   are 502s until the papers let the Worker through. The Carletonian is read
-  from its WordPress API, where the Node server reads its RSS feed.
+  from its WordPress API, not its RSS feed.
 - `GET /news/mess/wp/v2/:resource[/:id]` and
   `GET /news/carletonian/wp/v2/:resource[/:id]`: each paper's WordPress REST
   API in WordPress's own shape, for the requests the app makes and nothing else
-  (`rulesFor` in `source/ccci-stolaf-college/v1/mess-shape.ts`, shared with
-  the Node server's Messenger route; the papers run the same WordPress
-  plugins). Anything else is a 404 or 400 without asking the paper. The
+  (`rulesFor` in `source/ccci-stolaf-college/v1/mess-shape.ts`; the
+  papers run the same WordPress plugins). Anything else is a 404 or 400 without asking the paper. The
   paper's status, content type and `x-wp-total`/`x-wp-totalpages` headers are
   passed on, with an RFC 8288 `Link` header on the lists the app pages
   through. Every spelling of one request shares one stored copy. A 4xx from
@@ -115,53 +114,46 @@ empty cache.
   redirect or a body that is not JSON is an error, a 502 if nothing was ever
   stored. Behind the same bot challenges as the feeds.
 - `GET /news/carleton-now`: Carleton News (the `carleton.edu/news` WordPress)
-  as feed items, shaped by `feedItemsFrom`, shared with the Node server. A 502
+  as feed items, shaped by `feedItemsFrom`. A 502
   if nothing was ever stored.
 - `GET /news/krlx`: KRLX's posts (`content.krlx.org`'s RSS feed) as feed
-  items, shaped by `feedItemsFromRss` (`source/feeds/rss-shape.ts`), shared
-  with the Node server. A 502 if nothing was ever stored. One difference from
-  Node: a response that is not RSS (a bot-challenge page, say) is an error,
+  items, shaped by `feedItemsFromRss` (`source/feeds/rss-shape.ts`). A 502 if nothing
+  was ever stored. A response that is not RSS (a bot-challenge page, say) is an error,
   not an empty feed.
 - `GET /edu.stolaf/news/oleville`, `/edu.stolaf/news/politicole`,
   `/edu.stolaf/news/ksto`, `/edu.carleton/news/covid` and
   `/edu.carleton/news/nnb`: feeds that are no longer published. Each answers
-  with one undated feed item saying so (so its body and ETag never change), the
-  notice the Node routes send (`deprecatedWpJson` and `retiredNnb` in
-  `source/feeds/deprecated.ts`, shared with the Node server, which dates it
-  at the request). Nothing is fetched.
+  with one undated feed item saying so (so its body and ETag never change), from
+  `deprecatedWpJson` and `retiredNnb` in `source/feeds/deprecated.ts`. Nothing is fetched.
 - `GET /edu.stolaf/orgs`: every student org Presence lists, in the app's list
-  order, as the Node route answers them (`presenceOrgs` and `withoutDemoOrgs` in
-  `source/student-orgs/presence-shape.ts`, shared with the Node server; orgs in
+  order, as the Node route answered them (`presenceOrgs` and `withoutDemoOrgs` in
+  `source/student-orgs/presence-shape.ts`; orgs in
   Presence's Demo category are left out). `?q=` keeps the orgs whose name or
   description has words starting with each word given; `?category=` (repeatable)
-  keeps the orgs in any of the categories named. Other parameters are ignored,
-  as Node ignores them. A 502 if nothing was ever stored.
+  keeps the orgs in any of the categories named. Other parameters are ignored. A 502 if nothing was ever stored.
 - `GET /edu.stolaf/orgs/categories`: each category with the uris of its orgs,
-  as the Node route answers them (`presenceCategories` and
+  as the Node route answered them (`presenceCategories` and
   `withoutDemoCategory`).
 - `GET /edu.stolaf/orgs/uri/:uri`: one org with the contacts, advisors, links
   and office details from its Presence portal view (`orgDetail`, with
   `portalFields` in `source/student-orgs/portal.ts`). A uri that is not a
   Presence slug, or not in the list, is a 404 without reading Presence. A 502
   when the portal view cannot be read and nothing is stored.
-- `GET /edu.carleton/orgs`: the Node route's notice that Carleton's orgs
-  cannot be loaded (`unavailableOrgs` in
-  `source/ccci-carleton-college/v1/deprecated.ts`, shared with the Node
-  server). Nothing is fetched.
+- `GET /edu.carleton/orgs`: a notice that Carleton's orgs cannot be loaded
+  (`unavailableOrgs` in `source/ccci-carleton-college/v1/deprecated.ts`). Nothing is fetched.
 - `GET /edu.carleton/jobs`: Carleton's Student Employment jobs in the Node
-  route's shape (`jobFromPost` in `source/ccci-carleton-college/v1/jobs-shape.ts`,
-  shared with the Node server), newest first, read from the Carleton student
+  route's shape (`jobFromPost` in `source/ccci-carleton-college/v1/jobs-shape.ts`),
+  newest first, read from the Carleton student
   work board below, so it costs no fetch of its own. A 502 if nothing was ever stored.
-- `GET /edu.stolaf/jobs`: the Node route's notice that the listings moved
+- `GET /edu.stolaf/jobs`: a notice that the listings moved
   (`deprecatedJobs` in `source/student-work/retired-jobs.ts`), dated by a fixed
   day so its body and ETag never change. Nothing is fetched.
 
 - `GET /edu.stolaf/spaces/hours` and `GET /edu.stolaf/breaks`: the building
   hours with each building's break schedules expanded against the break
-  calendar, and the calendar itself, as the Node routes answer them
+  calendar, and the calendar itself, as the Node routes answered them
   (`resolveScheduleResponses` in `source/schedules/resolve.ts`, and
-  `publicationData` in `source/schedules/publications.ts`, shared with the
-  Node server). Both are read from one pair of the published
+  `publicationData` in `source/schedules/publications.ts`). Both are read from one pair of the published
   `building-hours.json` and `breaks.json`, so the hours are only resolved
   against the calendar they were read with. During a break, each building with
   a schedule for it has that schedule and its exceptions in place of the usual
@@ -176,9 +168,9 @@ empty cache.
   `/courses/catalog.db`. The client then reads the file from its host, with
   that host's ETag and caching.
 - `GET /images/:group/:name`: a `307` to the app's published image, for the
-  groups and names `isPublishedImage` (`source/ccc-lib/images-shape.ts`, shared
-  with the Node server) allows. Anything else, or a query string, is a 404.
-- `GET /edu.stolaf/a-to-z`: the Node route's notice that the A–Z index cannot be
+  groups and names `isPublishedImage` (`source/ccc-lib/images-shape.ts`)
+  allows. Anything else, or a query string, is a 404.
+- `GET /edu.stolaf/a-to-z`: a notice that the A–Z index cannot be
   loaded here (`deprecatedLinkGroups` in
   `source/ccci-stolaf-college/v1/deprecated-shape.ts`). Nothing is fetched.
 - `GET /food/named/menu/:name` and `GET /food/named/cafe/:name`: the menu and
@@ -188,8 +180,8 @@ empty cache.
 - `GET /routes`: every route on the campus's table, in the shape of the Node
   server's `/v1/routes` (`path`, `displayName`, `methods`, `params`), sorted by
   path (`src/routes.ts`).
-- `GET /athletics/scores`: the college's games, as the Node route makes them
-  (`source/athletics/shape.ts`, shared with the Node server): the athletics
+- `GET /athletics/scores`: the college's games, as the Node route made them
+  (`source/athletics/shape.ts`): the athletics
   site's scores feed, with livestats' scores for games under way and the
   calendar's results for yesterday's games. Clients keep it for a minute
   while a game is under way or about to start, and otherwise ten minutes (less
@@ -199,15 +191,14 @@ empty cache.
   Olaf's directory lists, passed through as they are.
 - `GET /edu.stolaf/streams/upcoming`, `/streams/archived` and `/streams/search`:
   St. Olaf's streams for the next two months, the last two, or a search, with
-  the Node routes' parameters, checked as they check them
-  (`source/ccci-stolaf-college/v1/streams-shape.ts`, shared with the Node
-  server); parameters that do not check out are a 400 with nothing fetched. A
+  the Node routes' parameters, checked as they checked them
+  (`source/ccci-stolaf-college/v1/streams-shape.ts`); parameters that do not check out are a 400 with nothing fetched. A
   search's `Link` header points at its other pages. Every spelling of one query
   shares one stored copy.
 - `GET /edu.carleton/convos/upcoming/:id` and `/convos/archived`: a convocation's
   images, description and sponsor from its page on the convocations calendar,
   and the latest hundred convocations in the podcast feed, as the Node routes
-  make them (`source/ccci-carleton-college/v1/convos-shape.ts`). An id that is
+  made them (`source/ccci-carleton-college/v1/convos-shape.ts`). An id that is
   not a calendar code (letters and digits, up to 32) is a 404 with nothing
   fetched.
 
@@ -231,18 +222,17 @@ dropped and `news/named/<name>` and `calendar/named/<name>` read as
 `news/<name>` and `calendar/<name>`. `/`, `/ping` and `/v1/routes` answer as
 the Node server did, the listing at the Node addresses, and a `Link` header
 points back at Node addresses. Every other path on those hosts is a campus
-route as usual. Node's arbitrary-address routes (`/v1/news/rss`,
-`/v1/news/wpjson`, `/v1/calendar/ics`, `/v1/calendar/google`) and
-`/v1/food/item/:itemId` are not served. A test checks every other `/v1` route
-in the Node routers against the campus tables. The hosts still have to be
+route as usual. The routes in
+`REMOVED_ROUTES` (`test/legacy-routes.ts`) went with the Node server; every other
+`/v1` route it had is listed there too, and a test checks each against the campus
+tables. The hosts still have to be
 added to the Worker as custom domains.
 
-The Node server also serves each campus's routes under its campus prefix
+The Node server also served each campus's routes under its campus prefix
 (`/edu.stolaf/v1/...`, `/edu.carleton/v1/...`), and the Worker answers those
 on any host the same way, with `/<campus>/v1/routes` listing the prefixed Node
 addresses and a `Link` pointing back under the prefix. So an app that uses
-`/edu.<campus>/v1` as its base works against either server, and can move route
-by route to `/edu.<campus>/...` without `/v1`.
+`/edu.<campus>/v1` as its base can move route by route to `/edu.<campus>/...` without `/v1`.
 
 ## Sources
 
@@ -302,8 +292,7 @@ by route to `/edu.<campus>/...` without `/v1`.
   one is treated as a failure. Only Oracle's own origin is fetched, and a
   redirect is not followed. It stops refreshing after two days without a read,
   and the next read resumes it. Shaping is in `source/student-work/oracle-shape.ts`
-  and `posting-shape.ts`; the unit is read by `unit-number.ts`, shared with the
-  Node server.
+  and `posting-shape.ts`; the unit is read by `unit-number.ts`.
 
   The object named `carleton` holds Carleton's board instead (an object keeps
   the board it was first asked for): every page of the Student Employment
@@ -381,7 +370,7 @@ config of its own. So the one wrangler config lives at the repo root
 inherit its bindings or observability settings, so `previews` repeats the
 `SOURCE` and `STUDENT_WORK` bindings and the `observability` block; a test
 checks they match. This package's scripts and `vitest.config.ts` point at it with
-`-c ../wrangler.jsonc`. The root `npm run build` is the Node server's `tsc`; this package's own is
+`-c ../wrangler.jsonc`. The root `npm run build` is `tsc` over `source/`; this package's own is
 `npm run build` here.
 
 Cloudflare installs and builds from `workers/`, where npm installs only this

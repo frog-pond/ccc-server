@@ -4,7 +4,7 @@ import {readDescriptionWith, type Description, type DescriptionLabels} from './p
 
 /// Carleton's student jobs, as its Student Employment WordPress site publishes
 /// them, read into the fields a client can filter on without parsing. Nothing
-/// here fetches, so the Worker and the Node server can share it.
+/// here fetches.
 
 export const CARLETON_JOBS_ORIGIN = 'https://www.carleton.edu'
 const CARLETON_JOBS_API = `${CARLETON_JOBS_ORIGIN}/student-employment/post-jobs/wp-json/wp/v2/posts`

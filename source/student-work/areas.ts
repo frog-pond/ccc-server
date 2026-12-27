@@ -1,5 +1,9 @@
 import {z} from 'zod'
-import type {PostingUnits} from './units.ts'
+
+/// Each board posting's unit by posting ID: five digits, or null when its
+/// description names none. A posting whose detail could not be read is left
+/// out, so a client can read that one itself.
+export type PostingUnits = Record<string, string | null>
 
 /// What the app is told a posting's unit is when no area lists the one it
 /// has, or it has none. The areas file puts this unit in its catch-all area.

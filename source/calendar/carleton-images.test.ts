@@ -1,7 +1,14 @@
 import {readFileSync} from 'node:fs'
-import {test, type TestContext} from 'node:test'
+import {test} from 'node:test'
 import moment from 'moment-timezone'
-import {carletonCalendar, eventCode, eventImages, withEventImages} from './carleton-images.ts'
+import {
+	carletonPage,
+	carletonSpan,
+	eventCode,
+	eventImages,
+	withEventImages,
+} from './carleton-images-shape.ts'
+import {eventsFromIcal} from './ical-shape.ts'
 import {EventSchema} from './types.ts'
 
 /// A Carleton calendar list page as its WordPress theme renders it: each event
@@ -85,28 +92,16 @@ void test('withEventImages adds an image only to events the page pictures', (t) 
 const fixture = (name: string) =>
 	readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')
 
-function serveSumo(
-	t: TestContext,
-	page = () => new Response(fixture('carleton-sumo-schedule.html')),
-) {
-	let requested: string[] = []
-	t.mock.method(globalThis, 'fetch', (request: Parameters<typeof fetch>[0]) => {
-		let url = request instanceof Request ? request.url : String(request)
-		requested.push(url)
-		return Promise.resolve(
-			url.includes('loadFeed=calendar') ? new Response(fixture('carleton-sumo.ics')) : page(),
-		)
-	})
-	return requested
-}
-
 const SUMO_FEED = 'https://www.carleton.edu/student/orgs/sumo/schedule/?loadFeed=calendar'
 const SUMO_PAGE = 'https://www.carleton.edu/student/orgs/sumo/schedule/'
 
-void test('carletonCalendar pictures SUMO events from the schedule page', async (t) => {
-	serveSumo(t)
-
-	let events = await carletonCalendar(SUMO_FEED, SUMO_PAGE, moment.utc('2026-10-09T12:00:00Z'))
+void test('SUMO events are pictured from the schedule page', (t) => {
+	let now = moment.utc('2026-10-09T12:00:00Z')
+	let {maxEndDate} = carletonSpan(now)
+	let events = withEventImages(
+		eventsFromIcal(fixture('carleton-sumo.ics'), SUMO_FEED, {maxEndDate}, now),
+		eventImages(fixture('carleton-sumo-schedule.html'), SUMO_PAGE),
+	)
 
 	t.assert.deepEqual(
 		events.map((e) => [e.title, e.image]),
@@ -127,27 +122,12 @@ void test('carletonCalendar pictures SUMO events from the schedule page', async 
 	)
 })
 
-void test('carletonCalendar asks the page for the next month in campus dates', async (t) => {
-	let requested = serveSumo(t)
-
+void test('the page is asked for the next month in campus dates', (t) => {
 	// still the 9th on campus, though the 10th in UTC
-	await carletonCalendar(SUMO_FEED, SUMO_PAGE, moment.utc('2026-10-10T03:00:00Z'))
+	let {today, maxEndDate} = carletonSpan(moment.utc('2026-10-10T03:00:00Z'))
 
 	t.assert.equal(
-		requested.find((url) => url.startsWith(SUMO_PAGE) && !url.includes('loadFeed')),
+		carletonPage(SUMO_PAGE, today, maxEndDate).href,
 		`${SUMO_PAGE}?start_date=2026-10-09&end_date=2026-11-09`,
-	)
-})
-
-void test('carletonCalendar keeps the events when the page fails', async (t) => {
-	t.mock.method(console, 'error', () => undefined)
-	serveSumo(t, () => new Response('gone', {status: 404}))
-
-	let events = await carletonCalendar(SUMO_FEED, SUMO_PAGE, moment.utc('2026-10-09T12:00:00Z'))
-
-	t.assert.equal(events.length, 3)
-	t.assert.deepEqual(
-		events.filter((e) => 'image' in e),
-		[],
 	)
 })
