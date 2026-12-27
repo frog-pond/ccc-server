@@ -76,6 +76,17 @@ jobs:
       - run: npm ci
       - run: npm run build
 
+  # Builds the image that serves the Worker away from Cloudflare, and checks that
+  # it answers every route and keeps what it stores. Nothing is published.
+  workerd-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f source/self-host/Dockerfile -t ccc-workerd .
+      - run: ./scripts/smoke-test-workerd.sh ccc-workerd
+
   smoke-test-stolaf:
     runs-on: ubuntu-latest
     needs: checks

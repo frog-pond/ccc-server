@@ -39,6 +39,32 @@ Secrets go in `.dev.vars` (see `.dev.vars.example`). Only Carleton's KRLX
 schedule needs one; without it that calendar answers 502 and everything else
 works.
 
+### The Worker, self-hosted
+
+The Worker can also run away from Cloudflare, as a container that serves the same
+bundle with [workerd](https://github.com/cloudflare/workerd). It is meant to
+replace the Node server as the backup, and does not yet: nothing publishes the
+image or points at it.
+
+```sh
+docker build -f source/self-host/Dockerfile -t ccc-workerd .
+docker run -p 8080:80 -v ccc-workerd:/data -v ./.env:/app/.env:ro ccc-workerd
+```
+
+One container serves both campuses, by the campus prefix (`/edu.stolaf/v1/...`)
+or by the `Host` a proxy passes on (`stolaf.api.frogpond.tech/v1/...`). Secrets
+come from `.env` or the environment, and each is optional, as on Cloudflare. What
+the Worker stores is kept in `/data`; run only one container on it at a time.
+
+Its config is made from `wrangler.jsonc` when the image is built
+(`source/self-host/config.ts`), and a field it does not know is an error, so a new
+binding has to be considered here too. It differs from Cloudflare in that there is
+no Workers Cache in front, so every request is answered from the Durable Objects;
+a site that blocks the machine's address stays blocked; and workerd calls its
+on-disk storage experimental.
+
+`scripts/smoke-test-workerd.sh ccc-workerd` checks a built image (Linux only).
+
 ### The Node server
 
 The Node server is the Worker's backup until its planned shutoff: production

@@ -1,0 +1,12 @@
+# only what the build copies, so no .env, .dev.vars or installed packages
+*
+!package.json
+!package-lock.json
+!wrangler.jsonc
+!source
+!workers
+**/node_modules
+**/.dev.vars
+**/.env
+**/.wrangler
+workers/dist
