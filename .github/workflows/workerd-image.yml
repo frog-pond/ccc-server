@@ -1,0 +1,80 @@
+name: workerd image
+
+# The image that serves the Worker away from Cloudflare (source/self-host/).
+
+on:
+  push:
+    branches: ['master']
+    tags: ['v*']
+  pull_request:
+  merge_group:
+
+jobs:
+  # Checks that the image answers every route and keeps what it stores, without
+  # permission to publish it.
+  workerd-image:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -f source/self-host/Dockerfile -t ccc-workerd .
+      - run: ./scripts/smoke-test-workerd.sh ccc-workerd
+
+  # Publishes the image it has just checked, not a second build of it.
+  publish-workerd-image:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    # one at a time, so the check before the push holds until it is done
+    concurrency:
+      group: publish-workerd-image-${{ github.ref }}
+    env:
+      IMAGE: ghcr.io/frog-pond/ccc-workerd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.IMAGE }}
+          # master or the version, and the commit to go back to
+          tags: |
+            type=ref,event=branch
+            type=ref,event=tag
+            type=sha
+          flavor: latest=false
+          labels: |
+            org.opencontainers.image.title=ccc-workerd
+            org.opencontainers.image.description=The ccc-server Cloudflare Worker, served by workerd
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: source/self-host/Dockerfile
+          load: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+      - run: ./scripts/smoke-test-workerd.sh "$IMAGE:sha-${GITHUB_SHA::7}"
+      - name: Log in to ghcr.io
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push
+        shell: bash
+        run: |
+          docker push "$IMAGE:sha-${GITHUB_SHA::7}"
+          # a re-run of an older push must not take the `master` tag back
+          if [[ $GITHUB_REF_TYPE == branch ]]; then
+            head=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+            if [[ $head != "$GITHUB_SHA" ]]; then
+              echo "::notice::$GITHUB_REF_NAME has moved on to $head, so its tag is left alone"
+              exit 0
+            fi
+          fi
+          docker push --all-tags "$IMAGE"
