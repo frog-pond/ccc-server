@@ -47,8 +47,12 @@ Worker's backup, but nothing points at it yet: `docker-compose.yml` and `nginx/`
 run the last image published of the Node server, whose code has been removed.
 
 ```sh
-docker run -p 8080:80 -v ccc-workerd:/data -v ./.env:/app/.env:ro ghcr.io/frog-pond/ccc-workerd:master
+docker run -p 127.0.0.1:8080:80 -v ccc-workerd:/data ghcr.io/frog-pond/ccc-workerd:master
 ```
+
+It speaks plain HTTP, so put a proxy in front of it to serve other machines. To give
+it secrets, write them to `.env` first, then add `-v ./.env:/app/.env:ro`; Docker
+makes a directory of a file that is not there.
 
 CI publishes the image from each push to `master` that passes its smoke test, as
 `master` and as `sha-<commit>`, which is the one to go back to. To build it here:

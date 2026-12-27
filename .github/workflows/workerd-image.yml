@@ -30,7 +30,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    # so an older commit cannot finish last and take the `master` tag
+    # one at a time, so the check before the push holds until it is done
     concurrency:
       group: publish-workerd-image-${{ github.ref }}
     env:
@@ -66,4 +66,16 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: docker push --all-tags "$IMAGE"
+      - name: Push
+        shell: bash
+        run: |
+          docker push "$IMAGE:sha-${GITHUB_SHA::7}"
+          # a re-run of an older push must not take the `master` tag back
+          if [[ $GITHUB_REF_TYPE == branch ]]; then
+            head=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+            if [[ $head != "$GITHUB_SHA" ]]; then
+              echo "::notice::$GITHUB_REF_NAME has moved on to $head, so its tag is left alone"
+              exit 0
+            fi
+          fi
+          docker push --all-tags "$IMAGE"
