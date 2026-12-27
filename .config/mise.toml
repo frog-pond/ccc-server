@@ -1,5 +1,6 @@
 [tools]
 node = "26.15.1"
+npm = "12.2.0"
 
 [tasks.p]
 run = "mise run pretty -- --no-write --check"

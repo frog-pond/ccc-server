@@ -43,8 +43,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup mise
         uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
-      # npm 10's resolver crashes on vitest's peer dependencies; npm 12 does not
-      - run: npm install --global npm@12.2.0
       # one install at the root covers both packages
       - run: npm ci
         working-directory: .
@@ -60,11 +58,14 @@ jobs:
   # from source/ but does not declare in workers/package.json then fails to
   # resolve there, which the job above cannot see: it installs from the root, so
   # every package is present. This installs and builds the way Cloudflare does,
-  # with the npm that ships with node (as Cloudflare's build uses).
+  # with the npm that ships with node (as Cloudflare's build uses), so mise's
+  # own npm is turned off.
   workers-standalone-build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      MISE_DISABLE_TOOLS: npm
     defaults:
       run:
         working-directory: workers

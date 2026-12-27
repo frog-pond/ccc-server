@@ -28,9 +28,9 @@ callers use `fetchSource(env, source, params)`.
 
 ## Commands
 
-Needs npm 12 (`npm install --global npm@12`): npm 10's resolver crashes on
-Vitest's peer dependencies. npm 12 also blocks dependency install scripts by
-default, and none are needed here, so none are approved.
+Needs npm 12, which `mise install` provides from `.config/mise.toml`: npm 10's
+resolver crashes on Vitest's peer dependencies. npm 12 also blocks dependency
+install scripts by default, and none are needed here, so none are approved.
 
 This is an npm workspace of the root package, so install once at the repo root
 (`npm ci`) and it can import from `../source/` (the BonApp extractor and schema
