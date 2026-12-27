@@ -10,19 +10,18 @@ services:
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - ./nginx:/etc/nginx/conf.d:ro
       - ./logs:/var/log/nginx
+    # nginx will not start until it can look the worker's name up
+    depends_on:
+      - worker
 
-  carleton:
-    image: frogpond/ccc-server:master
+  # serves both campuses, by the Host that nginx passes on
+  worker:
+    image: ghcr.io/frog-pond/ccc-workerd:master
     restart: unless-stopped
-    environment:
-      INSTITUTION: carleton-college
     volumes:
       - ./.env:/app/.env:ro
+      - worker-data:/data
 
-  stolaf:
-    image: frogpond/ccc-server:master
-    restart: unless-stopped
-    environment:
-      INSTITUTION: stolaf-college
-    volumes:
-      - ./.env:/app/.env:ro
+volumes:
+  # what the worker has read, and each feed's history
+  worker-data:

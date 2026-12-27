@@ -42,9 +42,22 @@ works.
 ### The Worker, self-hosted
 
 The Worker can also run away from Cloudflare, as a container that serves the same
-bundle with [workerd](https://github.com/cloudflare/workerd). It is meant to be the
-Worker's backup, but nothing points at it yet: `docker-compose.yml` and `nginx/` still
-run the last image published of the Node server, whose code has been removed.
+bundle with [workerd](https://github.com/cloudflare/workerd). `docker-compose.yml`
+runs it as the Worker's backup, behind nginx (`nginx/`), which holds the certificate
+and is the only one of the two reachable from outside. On the backup's machine, with a
+`.env` there (it may be empty), this starts it or moves it to the latest image:
+
+```sh
+docker compose pull
+docker compose up -d --remove-orphans
+docker compose restart proxy   # nginx looks the worker up only when it starts
+```
+
+Its store is its own, not a copy of Cloudflare's. A feed's history (`?before=`) starts
+to fill in the first time that feed is asked for, so it is short or empty at first, and
+a Google calendar's goes back only a year.
+
+To run the image alone:
 
 ```sh
 docker run -p 127.0.0.1:8080:80 -v ccc-workerd:/data ghcr.io/frog-pond/ccc-workerd:master

@@ -11,7 +11,7 @@
     {
       "description": "We use this in our production compose file, so we want it to always pull the latest version of the image.",
       "matchManagers": ["docker-compose"],
-      "matchPackageNames": ["frogpond/ccc-server"],
+      "matchPackageNames": ["ghcr.io/frog-pond/ccc-workerd"],
       "pinDigests": false
     }
   ]
