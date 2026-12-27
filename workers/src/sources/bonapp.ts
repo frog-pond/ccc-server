@@ -11,8 +11,7 @@ import {upstream} from '../upstream.ts'
 const HOUR = 60 * 60 * 1000
 const DAY = 24 * HOUR
 
-/// The zone both colleges keep time in; the same one `campusToday` in
-/// source/menus-bonapp/helpers.ts uses, without its moment-timezone import.
+/// The zone both colleges keep time in.
 const CAMPUS_TIMEZONE = 'America/Chicago'
 
 const campusDate = new Intl.DateTimeFormat('en-CA', {
@@ -57,8 +56,7 @@ export function parseBonappPage(html: string): BamcoPageContents | null {
 
 export type BonappPageParams = {url: string}
 
-/// One BonApp café page: what `getBamco` in source/menus-bonapp/index.ts
-/// fetches and parses, but once per hour for every reader.
+/// One BonApp café page, fetched and parsed once per hour for every reader.
 export const bonappPage = defineSource({
 	name: 'bonapp-page',
 	key: ({url}: BonappPageParams) => url,
