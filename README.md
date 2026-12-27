@@ -6,13 +6,14 @@ Cloudflare Worker (`workers/`)
 ## Getting Started
 
 Prerequisites
-- [mise](https://mise.jdx.dev), which installs the Node.js version in `.config/mise.toml`
+- [mise](https://mise.jdx.dev), which installs the Node.js and npm versions in `.config/mise.toml`
 
 Install
 
 ```sh
 git clone https://github.com/frog-pond/ccc-server.git
 cd ccc-server
+mise install
 npm ci
 ```
 
