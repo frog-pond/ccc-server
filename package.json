@@ -57,7 +57,7 @@
     "moment-timezone": "0.6.6",
     "normalize-url": "10.0.0",
     "p-map": "7.1.2",
-    "quick-lru": "^7.3.0",
+    "quick-lru": "^8.0.0",
     "safe-stable-stringify": "^3.0.0",
     "saxes": "^6.0.0",
     "turndown": "7.2.5",
