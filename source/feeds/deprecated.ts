@@ -3,7 +3,7 @@ import {FeedItemSchema} from './types.ts'
 
 /// Notices in place of news feeds that are no longer published, shaped as
 /// feed items so the renderers older builds already ship can show them.
-/// Nothing here fetches, so the Node server and the Cloudflare Worker share it.
+/// Nothing here fetches.
 /// Without a `now`, a notice has no date, so it reads the same at any time.
 
 export function deprecatedWpJson(now: Date | null = new Date()) {

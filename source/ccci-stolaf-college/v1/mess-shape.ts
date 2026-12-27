@@ -2,8 +2,7 @@ import {ONE_DAY, ONE_HOUR, ONE_MINUTE} from '../../ccc-lib/constants.ts'
 import {WORDPRESS_PAGING_HEADERS} from '../../ccc-lib/stored-headers.ts'
 
 /// What the app may ask of the Olaf Messenger's WordPress, and how a page of
-/// it is linked. Nothing here fetches, so the Node server and the Cloudflare
-/// Worker share it.
+/// it is linked. Nothing here fetches.
 
 /// The Olaf Messenger's WordPress REST API, which this module serves the app
 /// a cached copy of, in WordPress's own shape.

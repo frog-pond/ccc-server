@@ -7,8 +7,8 @@ import {BamcoPageContentsSchema} from './types-bonapp.ts'
 
 const DATE = '2026-09-22'
 
-/// A real Stav Hall page, trimmed, and what `_menu` and `_cafe` made of it before
-/// their shaping moved out of the code that fetches. The Worker shares both.
+/// A real Stav Hall page, trimmed, and the menu and café info the apps have
+/// always been sent for it.
 const fixture = (name: string) =>
 	readFileSync(new URL(`../../workers/test/fixtures/${name}`, import.meta.url), 'utf8')
 const golden = (name: string): unknown =>

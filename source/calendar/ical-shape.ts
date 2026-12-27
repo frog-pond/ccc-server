@@ -1,5 +1,4 @@
-/// The part of reading an iCal feed that is not fetching it, so that the Node
-/// server and the worker read a feed the same way.
+/// The part of reading an iCal feed that is not fetching it.
 
 import moment from 'moment-timezone'
 import getUrls from 'get-urls'

@@ -5,7 +5,7 @@ import {
 	orgDetail,
 	withoutDemoCategory,
 	withoutDemoOrgs,
-} from './presence.ts'
+} from './presence-shape.ts'
 import {portalFields} from './portal.ts'
 import {SortableStudentOrgSchema, OrgCategorySchema} from './types.ts'
 

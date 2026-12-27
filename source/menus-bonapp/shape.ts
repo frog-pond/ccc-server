@@ -10,8 +10,7 @@ import {
 import type {BamcoPageContents} from './types-bonapp.ts'
 
 /// Turning a BonApp café page into what the apps are sent. Nothing here fetches
-/// or reads the clock -- the page and the date are given -- so the Node server
-/// and the Cloudflare Worker shape their responses with the same code.
+/// or reads the clock -- the page and the date are given.
 
 export function CustomCafe(message: string, date: string) {
 	return CafeInfoResponseSchema.parse({

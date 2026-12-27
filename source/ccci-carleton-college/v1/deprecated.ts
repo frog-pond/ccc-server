@@ -1,8 +1,6 @@
 import {DISCUSSION_URL, UNAVAILABLE_TITLE} from '../../ccc-lib/deprecated.ts'
 import {SortableCarletonStudentOrgSchema} from './orgs-shape.ts'
 
-export {retiredNnb} from '../../feeds/deprecated.ts'
-
 /// apps.carleton.edu answers every path with a bot challenge, so the scrapers
 /// reading it find no rows at all. Left alone, `/orgs` returns an empty list
 /// and the app shows a screen saying Carleton has no student organisations —

@@ -69,8 +69,7 @@ export const icalText = async (url: string) =>
 
 export type IcalParams = {url: string}
 
-/// An iCal feed's upcoming events, the way `ical` in source/calendar/ical.ts
-/// reads it for the Node server.
+/// An iCal feed's upcoming events.
 export const ical = defineSource({
 	name: 'calendar-ical',
 	key: ({url}: IcalParams) => url,
@@ -88,8 +87,7 @@ registerSource(ical)
 export type CarletonCalendarParams = {feedUrl: string; pageUrl: string}
 
 /// One of Carleton's calendars: its feed's events for the next month, with the
-/// pictures its page shows, the way `carletonCalendar` does for the Node
-/// server. The pictures are a nicety: a page that fails to load, or changes
+/// pictures its page shows. The pictures are a nicety: a page that fails to load, or changes
 /// shape, leaves the calendar without pictures rather than without events.
 export const carletonCalendar = defineSource({
 	name: 'calendar-carleton',
@@ -125,8 +123,7 @@ export type GoogleCalendarParams = {calendarId: string}
 
 const GOOGLE_PAGE = 50
 
-/// A Google calendar's next fifty events, the way `googleCalendar` does for the
-/// Node server. The key is a secret of this worker, not part of what is stored,
+/// A Google calendar's next fifty events. The key is a secret of this worker, not part of what is stored,
 /// and goes in a header, not the address, which traces of the fetch record.
 export const googleCalendar = defineSource({
 	name: 'calendar-google',
@@ -166,7 +163,7 @@ registerSource(googleCalendar)
 
 export type WeeklyScheduleParams = {url: string}
 
-/// A station's week of shows, the way `weeklySchedule` does for the Node server.
+/// A station's week of shows.
 export const weeklySchedule = defineSource({
 	name: 'calendar-weekly-schedule',
 	key: ({url}: WeeklyScheduleParams) => url,

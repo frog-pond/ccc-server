@@ -1,6 +1,6 @@
 import {test} from 'node:test'
-import {convertJobPost} from './jobs.ts'
-import {retiredNnb} from './deprecated.ts'
+import {convertJobPost} from './jobs-shape.ts'
+import {retiredNnb} from '../../feeds/deprecated.ts'
 import {RETIRED_TITLE} from '../../ccc-lib/deprecated.ts'
 
 const post = (content: string, categories: string[] = []) => ({

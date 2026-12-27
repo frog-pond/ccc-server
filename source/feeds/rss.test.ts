@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import {parseXml} from '../ccc-lib/dom.ts'
-import {convertRssItemToStory} from './rss.ts'
+import {convertRssItemToStory} from './rss-shape.ts'
 
 /// One item as WordPress publishes it, namespaces and all.
 function wordpressItem(inner: string) {

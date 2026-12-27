@@ -48,11 +48,11 @@ const json = (body: unknown, status = 200, cacheSeconds?: number) =>
 			: {headers: {'Cache-Control': `public, max-age=${cacheSeconds.toFixed(0)}`}}),
 	})
 
-// A failure is kept briefly: the Node server cached its error menu for an
-// hour, so one bad refresh outlasted BonApp coming back.
+// A failure is kept briefly, so one bad refresh does not outlast BonApp coming
+// back.
 const ONE_MINUTE = ERROR_MAX_AGE
 
-/// A café from the path, or the 400 the Node server answers an unknown one with.
+/// A café from the path, or a 400 for an unknown one.
 function cafeUrl(campus: Campus, cafeId: string): string | Response {
 	let url = Object.hasOwn(campus.cafes, cafeId) ? campus.cafes[cafeId] : undefined
 	return (
@@ -60,8 +60,8 @@ function cafeUrl(campus: Campus, cafeId: string): string | Response {
 	)
 }
 
-/// The apps' menu and café info for a BonApp café, in the contract the Node
-/// server's /v1/food routes keep. A failure with nothing stored is still a
+/// The apps' menu and café info for a BonApp café, in the contract the
+/// Node server's /v1/food routes kept. A failure with nothing stored is still a
 /// 200 with a stand-in, which is what the apps already know how to show.
 async function food(kind: 'menu' | 'cafe', url: string, env: Env, days?: 5): Promise<Response> {
 	try {
@@ -132,9 +132,8 @@ async function bonapp(campus: Campus, cafeId: string, full: boolean, env: Env): 
 /// Items in a page of a news feed's history, as many as the feed's own page.
 const NEWS_PAGE = 10
 
-/// A news feed as feed items. Unlike the Node server (a stub for St. Olaf, and
-/// an empty list for a feed it cannot read), with nothing stored and the site
-/// failing this is a 502, kept briefly, not a feed.
+/// A news feed as feed items. With nothing stored and the site failing this is a
+/// 502, kept briefly, not an empty feed.
 async function news(env: Env, {read, history}: NewsFeed, url: URL): Promise<Response> {
 	let before = parseBefore(url)
 	if (before instanceof Response) return before
@@ -435,8 +434,7 @@ async function routed(request: Request, env: Env): Promise<Response> {
 		}
 	}
 
-	// only the app's published images, and one address for each (Node keeps
-	// the same rule, `isPublishedImage`, in source/ccc-lib/images-shape.ts)
+	// only the app's published images, and one address for each
 	let image = /^\/images\/([^/]+)\/([^/]+)$/.exec(path)
 	if (image?.[1] && image[2] && campus.images) {
 		if (url.search || !isPublishedImage(image[1], image[2])) return json({error: 'not found'}, 404)

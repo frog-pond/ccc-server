@@ -6,8 +6,9 @@ import {campusPaths, type ListedRoute} from './routes.ts'
 /// campus (`stolaf.api.frogpond.tech`, `carleton.api.frogpond.tech`, or their
 /// emoji names), with routes under `/v1`. On such a host a `/v1` path is
 /// answered by the campus route it names, so the same Worker serves old builds
-/// and new ones. The Node server also answers its `/v1` routes under the campus
-/// prefixes (`/edu.stolaf/v1/...`), and so does the Worker, on any host.
+/// and new ones. The Node server, since removed, also answered its `/v1` routes
+/// under the campus prefixes (`/edu.stolaf/v1/...`), and so does the Worker, on
+/// any host.
 
 /// A host's first label, and the campus it stands for. Emoji labels arrive in
 /// their punycode form.

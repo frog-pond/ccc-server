@@ -1,12 +1,8 @@
 import {exports} from 'cloudflare:workers'
 import {afterEach, beforeEach, describe, expect, test, type MockInstance} from 'vitest'
-import {GH_PAGES as CARLETON_PAGES} from '../../source/ccci-carleton-college/v1/gh-pages.ts'
-import {
-	GH_PAGES as STOLAF_PAGES,
-	GH_PAGES_FROM_REPO,
-} from '../../source/ccci-stolaf-college/v1/gh-pages.ts'
 import {imageUrl} from '../../source/ccc-lib/images-shape.ts'
 import {deprecatedLinkGroups} from '../../source/ccci-stolaf-college/v1/deprecated-shape.ts'
+import {CARLETON_PAGES, STOLAF_PAGES} from './published-files.ts'
 import {spyOnFetch} from './spy.ts'
 
 const get = (path: string, init?: RequestInit) =>
@@ -22,12 +18,12 @@ afterEach(() => {
 	fetchSpy.mockRestore()
 })
 
-// each path, and the file the Node server's route reads for it
+// each path, and the file it is a redirect to
 const redirects: [string, string][] = [
 	['/edu.stolaf/transit/bus', STOLAF_PAGES('bus-times.json').href],
 	['/edu.stolaf/transit/modes', STOLAF_PAGES('transportation.json').href],
 	['/edu.stolaf/printing/color-printers', STOLAF_PAGES('color-printers.json').href],
-	['/edu.stolaf/reports/stav', GH_PAGES_FROM_REPO('stav-mealtimes', 'two-weeks.json').href],
+	['/edu.stolaf/reports/stav', 'https://stolaf.dev/stav-mealtimes/two-weeks.json'],
 	['/edu.stolaf/food/named/menu/the-pause', STOLAF_PAGES('pause-menu.json').href],
 	['/edu.stolaf/courses/catalog.db', 'https://stolaf.dev/course-data/catalog-recent.db'],
 	['/edu.carleton/transit/bus', CARLETON_PAGES('bus-times.json').href],
@@ -38,7 +34,7 @@ const redirects: [string, string][] = [
 ]
 
 describe.each(redirects)('GET %s', (path, location) => {
-	test('is a temporary redirect to the file the Node route reads, kept ten minutes', async () => {
+	test('is a temporary redirect to the published file, kept ten minutes', async () => {
 		let response = await get(path, {redirect: 'manual'})
 		expect(response.status).toBe(307)
 		expect(response.headers.get('location')).toBe(location)
@@ -59,13 +55,13 @@ describe('GET /images/:group/:name', () => {
 		}
 	})
 
-	test('a query string is a 404, as on the Node server', async () => {
+	test('a query string is a 404', async () => {
 		expect((await get('/edu.stolaf/images/spaces/the-cage.webp?1')).status).toBe(404)
 	})
 })
 
 describe('GET /edu.stolaf/a-to-z', () => {
-	test('is the Node route’s notice, with nothing fetched', async () => {
+	test('is the notice that it is down, with nothing fetched', async () => {
 		let response = await get('/edu.stolaf/a-to-z')
 		expect(response.status).toBe(200)
 		expect(response.headers.get('cache-control')).toBe('public, max-age=600')

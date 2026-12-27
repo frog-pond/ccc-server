@@ -3,8 +3,7 @@ import {FeedItemSchema} from './types.ts'
 import moment from 'moment'
 
 /// Turning an RSS feed into the feed items the apps are sent. Nothing here
-/// fetches, reports to Sentry or reads metrics, so the Node server and the
-/// Cloudflare Worker share it.
+/// fetches.
 
 function nodeListTextContent(nodeList: Iterable<Element>): string[] {
 	return Array.from(nodeList).flatMap((el) => {

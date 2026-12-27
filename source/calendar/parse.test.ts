@@ -1,5 +1,5 @@
 import {test} from 'node:test'
-import {parseCalendar} from './ical.ts'
+import {parseCalendar} from './ical-shape.ts'
 
 /// Upstream calendars answer 200 with an HTML page when their feed goes away,
 /// so the body — not the status — is the only thing that says whether we got a

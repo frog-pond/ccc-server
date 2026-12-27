@@ -13,8 +13,8 @@ export function isPublishedImage(group: string, name: string): boolean {
 }
 
 /**
- * Both institutions' servers serve the All About Olaf site's images, not their
- * own `gh-pages.ts` site, so the address is here rather than there.
+ * Both campuses are served the All About Olaf site's images, not their own
+ * site's.
  */
 export const imageUrl = (group: string, name: string): URL =>
 	new URL(`https://stolaf.dev/AAO-React-Native/img/${group}/${name}`)
