@@ -44,6 +44,34 @@ void test('inline tags inside a word do not split it', (t) => {
 	t.assert.equal(textOf('<b>W</b>affles'), 'Waffles')
 })
 
+/// Plain text is not parsed, so this is what decides that it need not be.
+void test('text reads the same whether or not it is parsed', (t) => {
+	let corpus = [
+		'',
+		'  two   spaces\u00A0and\ta tab\n',
+		'mac & cheese',
+		'mac &cheese',
+		'mac &amp; cheese',
+		'mac &amp cheese',
+		'chef&#39;s choice',
+		'M&M cookie',
+		'5 > 3 & 2 < 3',
+		'<strong>@leaves & greens</strong>',
+		'<strong>@mac &amp; cheese</strong>',
+		'<strong> @grill </strong>',
+		'<strong></strong>',
+		'<strong>a</strong><strong>b</strong>',
+		'<strong>a</strong> b',
+		'<strong>a<br>b</strong>',
+		'<STRONG>a</STRONG>',
+		'<p>with <b>herbs</b></p><br>served hot',
+	]
+	for (let html of corpus) {
+		// an empty comment has no text, and makes sure of the parser
+		t.assert.equal(textOf(html), textOf(`${html}<!---->`), html)
+	}
+})
+
 /// Builds already shipped clean what they receive a second time, so the
 /// server's output has to come through its own cleaning unchanged.
 void test('every cleaning leaves cleaned text alone', (t) => {

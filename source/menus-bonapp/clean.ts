@@ -14,9 +14,21 @@ import {htmlFragment} from '../ccc-lib/dom.ts'
 /// "oil served", not "oilserved".
 const BLOCK_BOUNDARY = /<(?:br|\/?(?:p|div|li|ul|ol|h[1-6]|tr|td|th))\b[^>]*>/giu
 
-/// HTML's text: tags gone, entities decoded, whitespace evened out.
+/// BonApp wraps each item's station in this.
+const STRONG_WRAPPER = /^<strong>([^<]*)<\/strong>$/u
+
+/// A tag, or what may be an entity: `&amp;` or `&#39;`, but not the `&` in
+/// "mac & cheese".
+const NEEDS_PARSER = /<|&[#a-z]/iu
+
+/// HTML's text: tags gone, entities decoded, whitespace evened out. Parsing is
+/// most of the cost of a menu, and almost none of its text needs it, so text
+/// that is already plain is left as it is.
 export function textOf(html: string): string {
-	let text = htmlFragment(html.replace(BLOCK_BOUNDARY, ' $&')).textContent
+	let text = html.replace(STRONG_WRAPPER, '$1')
+	if (NEEDS_PARSER.test(text)) {
+		text = htmlFragment(html.replace(BLOCK_BOUNDARY, ' $&')).textContent
+	}
 	return text.split(/\s+/u).join(' ').trim()
 }
 
